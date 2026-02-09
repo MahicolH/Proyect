@@ -1,14 +1,19 @@
 const CACHE_NAME = 'intellisoft-v1';
 const urlsToCache = [
-  '/intellisoft-app.html',
-  '/manifest.json'
+  './',
+  './intellisoft-app.html',
+  './manifest.json'
 ];
 
 // Install service worker
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(urlsToCache))
+      .then(cache => {
+        console.log('Cache opened');
+        return cache.addAll(urlsToCache);
+      })
+      .catch(err => console.log('Cache error:', err))
   );
   self.skipWaiting();
 });
