@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Intellisoft">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23667eea'/%3E%3Cpath d='M96 45c-28 0-51 23-51 51s23 51 51 51 51-23 51-51-23-51-51-51zm0 90c-21 0-39-18-39-39s18-39 39-39 39 18 39 39-18 39-39 39z' fill='white'/%3E%3Cpath d='M96 67v29l19 19' stroke='white' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+    <title>Intellisoft Analytics - Gestión de Proyectos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            padding-bottom: 80px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Install prompt */
+        .install-prompt {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            margin-bottom: 15px;
+            display: none;
+            align-items: center;
+            gap: 15px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .install-prompt.show {
+            display: flex;
+        }
+
+        .install-icon {
+            font-size: 32px;
+        }
+
+        .install-text {
+            flex: 1;
+        }
+
+        .install-text h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .install-text p {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .install-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .close-install {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            padding: 0 5px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 22px;
+            margin-bottom: 3px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 3px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+        }
+
+        /* Tabs for mobile */
+        .tabs {
+            background: white;
+            border-radius: 15px;
+            padding: 5px;
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: #666;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #555;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #f5f7fa;
+            border-radius: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .projects-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: calc(100vh - 350px);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .project-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+
+        .project-name {
+            font-size: 17px;
+            font-weight: 700;
+            color: #333;
+            line-height: 1.3;
+        }
+
+        .project-price {
+            font-size: 17px;
+            font-weight: 700;
+            color: #667eea;
+            white-space: nowrap;
+        }
+
+        .project-description {
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .project-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-paid {
+            background: #4caf50;
+            color: white;
+        }
+
+        .badge-pending {
+            background: #ff9800;
+            color: white;
+        }
+
+        .badge-completed {
+            background: #2196f3;
+            color: white;
+        }
+
+        .badge-full-payment {
+            background: #00c853;
+            color: white;
+        }
+
+        .meeting-card {
+            background: #fff3e0;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #ff9800;
+            margin-top: 10px;
+        }
+
+        .meeting-card h4 {
+            color: #f57c00;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .meeting-info {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .delete-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .delete-btn:active {
+            background: #d32f2f;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .edit-btn {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            min-width: 100px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .edit-btn:active {
+            background: #1976d2;
+        }
+
+        .complete-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            min-width: 100px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .complete-btn:active {
+            background: #388e3c;
+        }
+
+        .delete-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            min-width: 100px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        /* Modal for editing */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            padding: 20px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: #333;
+            font-size: 20px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .completed-overlay {
+            position: relative;
+        }
+
+        .completed-overlay::after {
+            content: '✓ COMPLETADO';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #4caf50;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Bottom navigation for mobile */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 1000;
+        }
+
+        .bottom-nav.show {
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px;
+            border: none;
+            background: transparent;
+            color: #999;
+            font-size: 11px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+            background: #f0f3ff;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        /* Desktop layout */
+        @media (min-width: 769px) {
+            body {
+                padding: 20px;
+                padding-bottom: 20px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .header p {
+                font-size: 14px;
+            }
+
+            .stats {
+                gap: 15px;
+                margin-bottom: 25px;
+            }
+
+            .stat-card {
+                padding: 20px;
+            }
+
+            .stat-value {
+                font-size: 32px;
+            }
+
+            .stat-label {
+                font-size: 14px;
+            }
+
+            .tabs {
+                display: none;
+            }
+
+            .tab-content {
+                display: block !important;
+            }
+
+            .main-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 25px;
+            }
+
+            .projects-list {
+                max-height: 600px;
+            }
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            .install-prompt {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .install-btn {
+                width: 100%;
+            }
+
+            .stats {
+                gap: 8px;
+            }
+
+            .stat-card {
+                padding: 12px 8px;
+            }
+
+            .stat-value {
+                font-size: 20px;
+            }
+
+            .stat-label {
+                font-size: 10px;
+            }
+        }
+
+        /* iOS safe areas */
+        @supports (padding: max(0px)) {
+            body {
+                padding-left: max(10px, env(safe-area-inset-left));
+                padding-right: max(10px, env(safe-area-inset-right));
+                padding-top: max(10px, env(safe-area-inset-top));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Install Prompt -->
+        <div class="install-prompt" id="installPrompt">
+            <div class="install-icon">📱</div>
+            <div class="install-text">
+                <h3>Instala Intellisoft</h3>
+                <p>Úsala como app en tu dispositivo</p>
+            </div>
+            <button class="install-btn" id="installBtn">Instalar</button>
+            <button class="close-install" id="closeInstall">×</button>
+        </div>
+
+        <div class="header">
+            <h1>🚀 Intellisoft Analytics</h1>
+            <p>Sistema de Gestión de Proyectos</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalProjects">0</div>
+                <div class="stat-label">Proyectos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="completedProjects">0</div>
+                <div class="stat-label">Terminados</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalRevenue">$0</div>
+                <div class="stat-label">Ingresos</div>
+            </div>
+        </div>
+
+        <!-- Mobile Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="nuevo">➕ Nuevo</button>
+            <button class="tab" data-tab="proyectos">📋 Proyectos</button>
+        </div>
+
+        <!-- Desktop Grid / Mobile Tabs Content -->
+        <div class="main-grid">
+            <div class="tab-content active" id="nuevo">
+                <div class="card">
+                    <h2>➕ Nuevo Proyecto</h2>
+                    <form id="projectForm">
+                        <div class="form-group">
+                            <label for="projectName">Nombre del Proyecto</label>
+                            <input type="text" id="projectName" required placeholder="Ej: Sistema de Inventario">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="projectDescription">Descripción</label>
+                            <textarea id="projectDescription" required placeholder="¿De qué se trata?"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="projectPrice">Precio (USD)</label>
+                            <input type="number" id="projectPrice" required min="0" step="0.01" placeholder="0.00">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="deliveryDate">Fecha de Entrega</label>
+                            <input type="date" id="deliveryDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="advancePayment">
+                                <label for="advancePayment">¿Ya pagó anticipo?</label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="needsMeeting">
+                                <label for="needsMeeting">¿Requiere reunión?</label>
+                            </div>
+                        </div>
+
+                        <div id="meetingSection" style="display: none;">
+                            <div class="form-group">
+                                <label for="meetingDate">Fecha de Reunión</label>
+                                <input type="datetime-local" id="meetingDate">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="meetingNotes">Notas de la Reunión</label>
+                                <textarea id="meetingNotes" placeholder="Temas a tratar, etc."></textarea>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn">💾 Guardar Proyecto</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="tab-content" id="proyectos">
+                <div class="card">
+                    <h2>📋 Proyectos Registrados</h2>
+                    <div id="projectsList" class="projects-list">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📂</div>
+                            <p>No hay proyectos registrados</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <div class="bottom-nav" id="bottomNav">
+        <button class="nav-item active" data-tab="nuevo">
+            <div class="nav-icon">➕</div>
+            <div>Nuevo</div>
+        </button>
+        <button class="nav-item" data-tab="proyectos">
+            <div class="nav-icon">📋</div>
+            <div>Proyectos</div>
+        </button>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Editar Proyecto</h2>
+                <button class="modal-close" id="closeModal">×</button>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editProjectId">
+                
+                <div class="form-group">
+                    <label for="editProjectName">Nombre del Proyecto</label>
+                    <input type="text" id="editProjectName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editProjectDescription">Descripción</label>
+                    <textarea id="editProjectDescription" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="editProjectPrice">Precio (USD)</label>
+                    <input type="number" id="editProjectPrice" required min="0" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label for="editDeliveryDate">Fecha de Entrega</label>
+                    <input type="date" id="editDeliveryDate" required>
+                </div>
+
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="editAdvancePayment">
+                        <label for="editAdvancePayment">¿Ya pagó anticipo?</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="editNeedsMeeting">
+                        <label for="editNeedsMeeting">¿Requiere reunión?</label>
+                    </div>
+                </div>
+
+                <div id="editMeetingSection" style="display: none;">
+                    <div class="form-group">
+                        <label for="editMeetingDate">Fecha de Reunión</label>
+                        <input type="datetime-local" id="editMeetingDate">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editMeetingNotes">Notas de la Reunión</label>
+                        <textarea id="editMeetingNotes"></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">💾 Guardar Cambios</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // PWA Installation
+        let deferredPrompt;
+        const installPrompt = document.getElementById('installPrompt');
+        const installBtn = document.getElementById('installBtn');
+        const closeInstall = document.getElementById('closeInstall');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installPrompt.classList.add('show');
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                installPrompt.classList.remove('show');
+            }
+        });
+
+        closeInstall.addEventListener('click', () => {
+            installPrompt.classList.remove('show');
+        });
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(reg => console.log('Service Worker registrado'))
+                .catch(err => console.log('Error:', err));
+        }
+
+        // Tab switching
+        const tabs = document.querySelectorAll('.tab');
+        const navItems = document.querySelectorAll('.nav-item');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const bottomNav = document.getElementById('bottomNav');
+
+        function switchTab(tabName) {
+            tabs.forEach(t => t.classList.remove('active'));
+            navItems.forEach(n => n.classList.remove('active'));
+            tabContents.forEach(c => c.classList.remove('active'));
+
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.querySelectorAll(`[data-tab="${tabName}"]`).forEach(el => {
+                el.classList.add('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+        });
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => switchTab(item.dataset.tab));
+        });
+
+        // Show bottom nav on mobile
+        function checkMobile() {
+            if (window.innerWidth <= 768) {
+                bottomNav.classList.add('show');
+            } else {
+                bottomNav.classList.remove('show');
+            }
+        }
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+
+        // State management
+        let projects = JSON.parse(localStorage.getItem('intellisoftProjects')) || [];
+
+        // Elements
+        const form = document.getElementById('projectForm');
+        const projectsList = document.getElementById('projectsList');
+        const needsMeetingCheckbox = document.getElementById('needsMeeting');
+        const meetingSection = document.getElementById('meetingSection');
+
+        // Toggle meeting section
+        needsMeetingCheckbox.addEventListener('change', (e) => {
+            meetingSection.style.display = e.target.checked ? 'block' : 'none';
+        });
+
+        // Form submission
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const project = {
+                id: Date.now(),
+                name: document.getElementById('projectName').value,
+                description: document.getElementById('projectDescription').value,
+                price: parseFloat(document.getElementById('projectPrice').value),
+                deliveryDate: document.getElementById('deliveryDate').value,
+                advancePayment: document.getElementById('advancePayment').checked,
+                createdAt: new Date().toISOString()
+            };
+
+            if (needsMeetingCheckbox.checked) {
+                project.meeting = {
+                    date: document.getElementById('meetingDate').value,
+                    notes: document.getElementById('meetingNotes').value
+                };
+            }
+
+            projects.push(project);
+            saveProjects();
+            form.reset();
+            meetingSection.style.display = 'none';
+            renderProjects();
+            updateStats();
+
+            // Switch to projects tab on mobile
+            if (window.innerWidth <= 768) {
+                switchTab('proyectos');
+            }
+
+            // Show success feedback
+            alert('✅ Proyecto guardado exitosamente');
+        });
+
+        // Save to localStorage
+        function saveProjects() {
+            localStorage.setItem('intellisoftProjects', JSON.stringify(projects));
+        }
+
+        // Delete project
+        window.deleteProject = function(id) {
+            if (confirm('¿Eliminar este proyecto?')) {
+                projects = projects.filter(p => p.id !== id);
+                saveProjects();
+                renderProjects();
+                updateStats();
+            }
+        };
+
+        // Edit project
+        window.editProject = function(id) {
+            const project = projects.find(p => p.id === id);
+            if (!project) return;
+
+            // Populate form
+            document.getElementById('editProjectId').value = project.id;
+            document.getElementById('editProjectName').value = project.name;
+            document.getElementById('editProjectDescription').value = project.description;
+            document.getElementById('editProjectPrice').value = project.price;
+            document.getElementById('editDeliveryDate').value = project.deliveryDate;
+            document.getElementById('editAdvancePayment').checked = project.advancePayment;
+            
+            const editNeedsMeeting = document.getElementById('editNeedsMeeting');
+            const editMeetingSection = document.getElementById('editMeetingSection');
+            
+            if (project.meeting) {
+                editNeedsMeeting.checked = true;
+                editMeetingSection.style.display = 'block';
+                document.getElementById('editMeetingDate').value = project.meeting.date;
+                document.getElementById('editMeetingNotes').value = project.meeting.notes || '';
+            } else {
+                editNeedsMeeting.checked = false;
+                editMeetingSection.style.display = 'none';
+                document.getElementById('editMeetingDate').value = '';
+                document.getElementById('editMeetingNotes').value = '';
+            }
+
+            // Show modal
+            document.getElementById('editModal').classList.add('show');
+        };
+
+        // Complete project
+        window.completeProject = function(id) {
+            const project = projects.find(p => p.id === id);
+            if (!project) return;
+
+            const message = `¿Marcar "${project.name}" como terminado?\n\n` +
+                          `Esto marcará:\n` +
+                          `✓ Proyecto como completado\n` +
+                          `✓ Pago completo recibido`;
+
+            if (confirm(message)) {
+                project.completed = true;
+                project.fullPayment = true;
+                project.advancePayment = true;
+                project.completedDate = new Date().toISOString();
+                saveProjects();
+                renderProjects();
+                updateStats();
+                alert('✅ Proyecto marcado como terminado y pagado');
+            }
+        };
+
+        // Modal management
+        const editModal = document.getElementById('editModal');
+        const closeModal = document.getElementById('closeModal');
+        const editForm = document.getElementById('editForm');
+        const editNeedsMeetingCheckbox = document.getElementById('editNeedsMeeting');
+        const editMeetingSection = document.getElementById('editMeetingSection');
+
+        // Toggle edit meeting section
+        editNeedsMeetingCheckbox.addEventListener('change', (e) => {
+            editMeetingSection.style.display = e.target.checked ? 'block' : 'none';
+        });
+
+        // Close modal
+        closeModal.addEventListener('click', () => {
+            editModal.classList.remove('show');
+        });
+
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) {
+                editModal.classList.remove('show');
+            }
+        });
+
+        // Handle edit form submission
+        editForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const projectId = parseInt(document.getElementById('editProjectId').value);
+            const projectIndex = projects.findIndex(p => p.id === projectId);
+
+            if (projectIndex === -1) return;
+
+            // Update project
+            projects[projectIndex] = {
+                ...projects[projectIndex],
+                name: document.getElementById('editProjectName').value,
+                description: document.getElementById('editProjectDescription').value,
+                price: parseFloat(document.getElementById('editProjectPrice').value),
+                deliveryDate: document.getElementById('editDeliveryDate').value,
+                advancePayment: document.getElementById('editAdvancePayment').checked,
+                updatedAt: new Date().toISOString()
+            };
+
+            if (editNeedsMeetingCheckbox.checked) {
+                projects[projectIndex].meeting = {
+                    date: document.getElementById('editMeetingDate').value,
+                    notes: document.getElementById('editMeetingNotes').value
+                };
+            } else {
+                delete projects[projectIndex].meeting;
+            }
+
+            saveProjects();
+            renderProjects();
+            updateStats();
+            editModal.classList.remove('show');
+            alert('✅ Proyecto actualizado exitosamente');
+        });
+
+        // Format currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('es-ES', options);
+        }
+
+        // Format datetime
+        function formatDateTime(dateString) {
+            const options = { 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            return new Date(dateString).toLocaleDateString('es-ES', options);
+        }
+
+        // Render projects
+        function renderProjects() {
+            if (projects.length === 0) {
+                projectsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📂</div>
+                        <p>No hay proyectos registrados</p>
+                    </div>
+                `;
+                return;
+            }
+
+            projectsList.innerHTML = projects.map(project => `
+                <div class="project-card ${project.completed ? 'completed-overlay' : ''}">
+                    <div class="project-header">
+                        <div class="project-name">${project.name}</div>
+                        <div class="project-price">${formatCurrency(project.price)}</div>
+                    </div>
+                    <div class="project-description">${project.description}</div>
+                    <div class="project-meta">
+                        <div class="meta-item">
+                            📅 ${formatDate(project.deliveryDate)}
+                        </div>
+                        <div class="meta-item">
+                            <span class="badge ${project.completed ? 'badge-completed' : (project.advancePayment ? 'badge-paid' : 'badge-pending')}">
+                                ${project.completed ? '✓ Proyecto Terminado' : (project.advancePayment ? '✓ Anticipo Pagado' : '⏳ Pendiente')}
+                            </span>
+                        </div>
+                        ${project.fullPayment ? `
+                            <div class="meta-item">
+                                <span class="badge badge-full-payment">
+                                    💰 Pago Completo
+                                </span>
+                            </div>
+                        ` : ''}
+                    </div>
+                    ${project.meeting ? `
+                        <div class="meeting-card">
+                            <h4>📅 Reunión</h4>
+                            <div class="meeting-info">
+                                <strong>${formatDateTime(project.meeting.date)}</strong><br>
+                                ${project.meeting.notes ? project.meeting.notes : ''}
+                            </div>
+                        </div>
+                    ` : ''}
+                    <div class="action-buttons">
+                        ${!project.completed ? `
+                            <button class="edit-btn" onclick="editProject(${project.id})">✏️ Editar</button>
+                            <button class="complete-btn" onclick="completeProject(${project.id})">✓ Terminado</button>
+                        ` : ''}
+                        <button class="delete-btn" onclick="deleteProject(${project.id})">🗑️ Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update statistics
+        function updateStats() {
+            document.getElementById('totalProjects').textContent = projects.length;
+            
+            const completedCount = projects.filter(p => p.completed).length;
+            document.getElementById('completedProjects').textContent = completedCount;
+            
+            const totalRevenue = projects.reduce((sum, p) => sum + p.price, 0);
+            document.getElementById('totalRevenue').textContent = formatCurrency(totalRevenue);
+        }
+
+        // Initialize
+        renderProjects();
+        updateStats();
+
+        // Set min date to today
+        document.getElementById('deliveryDate').min = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html>
